@@ -2,7 +2,7 @@
 
 当前网站走哪个节点，一眼看清。
 
-面向 **Surge for Mac** 的 Chrome Manifest V3 扩展，通过本机 HTTP API 读取当前域名的连接记录。仅支持 Surge，不需要额外 helper。
+面向 **Surge for Mac** 与 **Pipe** 的 Chrome Manifest V3 扩展，通过 Surge HTTP API 或 Pipe HTTP MCP 读取当前域名的连接记录，不需要额外 helper。
 
 ## 功能
 
@@ -32,15 +32,27 @@
 1. 下载 Release 中的 ZIP 并解压。
 2. 打开 `chrome://extensions/`，开启开发者模式。
 3. 点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的目录。
-4. 固定扩展，打开设置填写 Surge API 地址和密钥。
+4. 固定扩展，打开设置填写 API 地址和密钥，扩展自动识别 HTTP API 或 MCP。
 
 需先在 Surge 启用本机 HTTP API，认证方式为 `X-Key`。地址示例：`http://127.0.0.1:6171`。以个人实际配置为准，扩展不会替你修改 Surge 配置。
 
 API 参考：https://manual.nssurge.com/others/http-api.html
 
+## Pipe 设置
+
+1. 在 Pipe 启用本机 HTTP MCP 服务。
+2. 打开扩展设置，无需选择软件。
+3. API 地址填写 `http://127.0.0.1:6171/v1/mcp`，API 密钥填写 Pipe 配置中 `X-Key` 的值，点击保存。
+
+若已有 `mcpServers.pipe` 配置，将其中的 `url` 填入 MCP 地址，`headers.X-Key` 填入 API 密钥；无需将整段 JSON 放进项目。个人密钥仅保存在扩展本机存储，不写入源码。
+
+地址包含 `/v1/mcp` 时直接使用 MCP；填写基础地址时先尝试连接记录 HTTP API，接口不兼容时再尝试 MCP。认证失败时直接提示检查密钥。原有地址和密钥继续有效，软件选择不再使用。
+
+Pipe 使用 `list_active_requests` 与 `list_recent_requests`，优先展示 `policyChain` 决策路径。每类最多读取 5000 条记录；更早的记录可能查不到。支持 JSON 和 SSE 格式的 MCP 响应。面板统一使用 RouteLens 图标，不显示软件名称。
+
 ## 数据与限制
 
-- 线路来自 Surge 活跃／近期记录，可能是历史观察，不保证策略切换后的实时路由。请查看记录时间。
+- 线路来自所选客户端的活跃／近期记录，可能是历史观察，不保证策略切换后的实时路由。请查看记录时间。
 - 同一网站可能存在多条连接；面板优先选择正常分流记录而非拦截记录，不代表所有子资源。
 - 地区按节点名推断，不是出口 IP 地理实测。命名错误可能导致识别错误。
 - `DIRECT` 按显示约定使用中国国旗和 `DIR`；`TW` 使用中国国旗与 `TW` 代码。这不是位置测量。
@@ -51,7 +63,7 @@ API 参考：https://manual.nssurge.com/others/http-api.html
 
 ## 隐私
 
-API 地址、密钥和主题保存在本机扩展存储；无遥测。请保护 API 密钥，不要把个人配置上传到仓库。运行时连接查询仅访问本机 API。
+API 地址、密钥和主题保存在本机扩展存储；无遥测。请保护 API 密钥，不要把个人配置上传到仓库。运行时连接查询仅访问本机 API。Pipe 只调用读取活跃／近期连接的 MCP 工具，不修改策略或结束连接。
 
 ## 素材与授权
 
